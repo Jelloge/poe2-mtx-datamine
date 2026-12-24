@@ -1,0 +1,18 @@
+{
+  "name": "poe2-mtx-datamine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Which Path of Exile 1 weapon skins and pets made it into Path of Exile 2",
+  "type": "module",
+  "scripts": {
+    "extract:poe1": "node scripts/extract.mjs poe1",
+    "extract:poe2": "node scripts/extract.mjs poe2",
+    "compare": "python scripts/compare.py",
+    "build": "python scripts/build.py"
+  },
+  "dependencies": {
+    "pathofexile-dat": "16.1.1",
+    "pathofexile-dat-schema": "^8.0.0"
+  },
+  "license": "MIT"
+}
