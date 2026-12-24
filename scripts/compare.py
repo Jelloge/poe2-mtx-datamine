@@ -37,15 +37,23 @@ def read_game(game):
     visuals_by_id = {r["Id"].rstrip("_"): r for r in visuals}
     paths = set((DATA / game / "paths.txt").read_text(encoding="utf-8").split("\n"))
 
+    # Which visual each MTX uses.
+    mtx_visuals = collections.defaultdict(list)
+    for r in load(game, "ItemisedVisualEffect"):
+        if r["Mtx"] is not None and r["VisualIdentity"] is not None:
+            mtx_visuals[r["Mtx"]].append(visuals[r["VisualIdentity"]])
+
     weapons = {}
     for i, r in enumerate(specific):
         if categories.get(r["Category"]) != "Weapon Skin":
             continue
         t = mtx[r["Type"]]
-        # MicrotransactionX -> AddedEffectX
-        key = t["Id"].split("/")[-1].replace("Microtransaction", "", 1)
-        v = visuals_by_id.get("AddedEffect" + key)
-        vis = [v] if v else []
+        vis = mtx_visuals.get(i)
+        if not vis:
+            # Older skins: MicrotransactionX -> AddedEffectX
+            key = t["Id"].split("/")[-1].replace("Microtransaction", "", 1)
+            v = visuals_by_id.get("AddedEffect" + key)
+            vis = [v] if v else []
         found = set().union(*map(models_in, vis)) if vis else set()
         weapons[t["Id"]] = {
             "name": t["Name"],
